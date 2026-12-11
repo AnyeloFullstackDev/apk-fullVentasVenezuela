@@ -95,7 +95,7 @@ export default function RegisterOwnerScreen() {
 
     setErrorMsg('');
 
-    const { error } = await signUp({
+    const { error, successMessage } = await signUp({
       nombreEmpresa: nombreEmpresa.trim(),
       identificacionFiscal: identificacionFiscal.trim() || undefined,
       telefono: telefono.trim() || undefined,
@@ -107,9 +107,16 @@ export default function RegisterOwnerScreen() {
 
     if (error) {
       setErrorMsg(error.message || 'Error al registrar empresa y propietario.');
+    } else if (successMessage) {
+      Alert.alert('Verifica tu correo', successMessage, [
+        {
+          text: 'Ir a Iniciar Sesión',
+          onPress: () => router.replace('/(auth)/login'),
+        },
+      ]);
     } else {
       Alert.alert(
-        '¡Registro Exitoso! 🎉',
+        '¡Registro Exitoso!',
         'Tu empresa y cuenta de Administrador (Owner) han sido creadas exitosamente.',
         [
           {

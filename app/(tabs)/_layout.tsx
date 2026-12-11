@@ -22,18 +22,40 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Inventario',
+          title: 'Inicio',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'cube' : 'cube-outline'} color={color} size={24} />
+            <Ionicons name={focused ? 'grid' : 'grid-outline'} color={color} size={22} />
           ),
         }}
       />
       <Tabs.Screen
-        name="about"
+        name="productos"
         options={{
-          title: 'Acerca de',
+          title: 'Productos',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'information-circle' : 'information-circle-outline'} color={color} size={24} />
+            <Ionicons name={focused ? 'cube' : 'cube-outline'} color={color} size={22} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="movimientos"
+        options={{
+          title: 'Movimientos',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'swap-horizontal' : 'swap-horizontal-outline'}
+              color={color}
+              size={22}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="depositos"
+        options={{
+          title: 'Depósitos',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'business' : 'business-outline'} color={color} size={22} />
           ),
         }}
       />
@@ -42,8 +64,22 @@ export default function TabLayout() {
         options={{
           title: 'Perfil',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'person' : 'person-outline'} color={color} size={24} />
+            <Ionicons name={focused ? 'person' : 'person-outline'} color={color} size={22} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="about"
+        options={{
+          title: 'Acerca de',
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="planes"
+        options={{
+          title: 'Plan y Cuotas',
+          href: null,
         }}
       />
     </Tabs>

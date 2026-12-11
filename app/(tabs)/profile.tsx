@@ -1,23 +1,38 @@
 import React from 'react';
-import { View, Text, StyleSheet, Alert, Image } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
+import { obtenerResumenCola } from '@/services/offlineQueue';
 import Button from '@/components/ui/Button';
+import { confirmAction } from '@/components/ui/confirmAction';
 import { Colors } from '@/constants/colors';
 
 const LogoImage = require('@/assets/logos/logo.png');
 
 export default function ProfileScreen() {
-  const { user, empresaId, nombreEmpresa, empresa, rol, signOut, loading } = useAuth();
+  const { user, empresaId, nombreEmpresa, empresa, rol, suscripcion, signOut, loading } = useAuth();
+  const router = useRouter();
 
-  const handleLogout = () => {
-    Alert.alert(
-      'Cerrar Sesión',
-      '¿Estás seguro de que deseas salir?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Salir', style: 'destructive', onPress: () => signOut() },
-      ]
-    );
+  const handleLogout = async () => {
+    let mensaje = '¿Estás seguro de que deseas salir?';
+
+    if (user?.id && empresaId) {
+      const resumen = await obtenerResumenCola(user.id, empresaId);
+      const totalLocal = resumen.pendientes + resumen.conflictos;
+      if (totalLocal > 0) {
+        mensaje =
+          `Tienes ${totalLocal} movimiento(s) offline locales sin sincronizar. ` +
+          'Al cerrar sesión se limpiará tu cola local privada por seguridad. ¿Deseas continuar?';
+      }
+    }
+
+    confirmAction({
+      title: 'Cerrar Sesión',
+      message: mensaje,
+      confirmText: 'Salir',
+      destructive: true,
+      onConfirm: () => signOut(),
+    });
   };
 
   return (
@@ -47,9 +62,32 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>Plan actual:</Text>
+          <Text style={styles.infoValue}>
+            {suscripcion?.plan_nombre || 'Verificando...'}
+            {suscripcion?.es_trial && !suscripcion.vencida
+              ? ` (${suscripcion.dias_restantes}d)`
+              : ''}
+          </Text>
+        </View>
+
+        <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>ID Empresa:</Text>
           <Text style={styles.infoValueSmall} numberOfLines={1}>{empresaId || 'Sin ID'}</Text>
         </View>
+
+        <Button
+          title="Ver Plan y Cuotas"
+          onPress={() => router.push('/(tabs)/planes')}
+          style={styles.aboutBtn}
+        />
+
+        <Button
+          title="Acerca de FullVentasVenezuela"
+          variant="outline"
+          onPress={() => router.push('/(tabs)/about')}
+          style={styles.logoutBtn}
+        />
 
         <Button
           title="Cerrar Sesión"
@@ -132,7 +170,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
   },
+  aboutBtn: {
+    marginTop: 20,
+  },
   logoutBtn: {
-    marginTop: 24,
+    marginTop: 12,
   },
 });
